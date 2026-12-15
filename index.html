@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MeArm 機械手臂專題｜四連桿四軸機械手臂開發</title>
+<meta name="description" content="115 學年度專題：以 Arduino Uno R3、雙軸搖桿與 PLA 3D 列印，開發四連桿 MeArm 四軸機械手臂。提出設計、提出問題、解決問題與反思。">
+<style>
+  :root { --ink:#1e1e1e; --blue:#14325a; --muted:#5a6a7d; --line:#d7dee8; --bg:#ffffff; --soft:#f2f5f9; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif; color:var(--ink); background:var(--bg); line-height:1.75; }
+  .wrap { max-width:880px; margin:0 auto; padding:0 20px 64px; }
+  header { padding:48px 0 8px; text-align:center; }
+  header .kicker { color:var(--muted); font-size:14px; letter-spacing:.12em; }
+  h1 { color:var(--blue); font-size:30px; line-height:1.4; margin:10px 0 6px; }
+  header .sub { color:var(--muted); font-size:15px; }
+  .hero { width:100%; border-radius:10px; margin:22px 0 6px; }
+  .cap { text-align:center; color:var(--muted); font-size:13px; margin:4px 0 8px; }
+  .links { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:18px 0 6px; }
+  .links a { display:inline-block; padding:9px 18px; border:1px solid var(--blue); color:var(--blue); border-radius:999px; text-decoration:none; font-size:14px; }
+  .links a.primary { background:var(--blue); color:#fff; }
+  h2 { color:var(--blue); font-size:21px; border-bottom:2px solid var(--blue); padding-bottom:6px; margin:42px 0 14px; }
+  h3 { color:var(--blue); font-size:16.5px; margin:24px 0 6px; }
+  p { margin:8px 0; }
+  table { width:100%; border-collapse:collapse; margin:12px 0; font-size:14.5px; }
+  th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; }
+  th { background:var(--soft); color:var(--blue); }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:14px 0; }
+  .grid figure { margin:0; }
+  .grid img { width:100%; border-radius:8px; display:block; }
+  .grid figcaption { color:var(--muted); font-size:13px; margin-top:5px; }
+  .card { background:var(--soft); border:1px solid var(--line); border-radius:10px; padding:16px 20px; margin:14px 0; }
+  .card h3 { margin-top:2px; }
+  ol, ul { margin:8px 0 8px 20px; padding:0; }
+  li { margin:4px 0; }
+  code { background:var(--soft); padding:1px 6px; border-radius:4px; font-size:13.5px; }
+  footer { margin-top:56px; border-top:1px solid var(--line); padding-top:16px; color:var(--muted); font-size:13.5px; text-align:center; }
+  @media (max-width:640px){ .grid{grid-template-columns:1fr;} h1{font-size:24px;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">115 學年度專題小論文</div>
+    <h1>四連桿 MeArm 機構<br>四軸機械手臂開發</h1>
+    <div class="sub">Arduino Uno R3 ＋ 雙軸搖桿 ＋ PLA 3D 列印殼體</div>
+  </header>
+
+  <img class="hero" src="images/01-overview.jpg" alt="MeArm 機械手臂實體全貌">
+  <p class="cap">MeArm 機械手臂實體：藍色 PLA 四連桿機構、黑色齒輪夾爪、黃色底座，前方為雙軸搖桿擴充模組。</p>
+
+  <div class="links">
+    <a class="primary" href="MeArm機械手臂專題_小論文.pdf">下載小論文 PDF</a>
+    <a href="https://github.com/goddog8787/mearm-robotic-arm-project">GitHub 專案</a>
+    <a href="https://github.com/goddog8787/mearm-robotic-arm-project/blob/main/arduino/MeArm_Joystick_Control/MeArm_Joystick_Control.ino">控制程式</a>
+  </div>
+
+  <h2>摘要</h2>
+  <p>傳統工業機械手臂造價昂貴、學習門檻高。開源 MeArm 以簡潔的平行四邊形四連桿機構，提供低成本、易組裝的替代方案。本專題參考 MeArm 開源設計，以 Onshape 繪製零件並以 PLA 3D 列印製作殼體與連桿，使用 MG996（底座）與 SG90（其餘三軸）伺服馬達驅動，並以雙軸搖桿擴充模組作為操作介面，實現底座旋轉、大臂、小臂與夾爪四軸的直觀控制。</p>
+  <p>實作中最關鍵的發現是：<strong>機構組裝精度直接決定控制成敗</strong>。關節螺絲太鬆會造成連桿晃動與角度誤差，太緊則使連桿轉不動、馬達抖動甚至堵轉；伺服馬達搖臂的鎖定角度若未事先找好，歸位位置會偏移，某一方向的可動角度被提前用完。本專題針對這兩個問題建立了「先歸位、再鎖定、後驗證」的組裝校準流程，並將軟體角度限位設定在機械限位之內，保留安全餘裕。</p>
+
+  <h2>提出設計</h2>
+  <p>MeArm 的核心是平行四邊形四連桿：大臂與小臂各由一組平行連桿構成，馬達帶動一端轉動時，連桿末端保持與基座平行，因此夾爪移動時姿態變化小，只需要處理大臂、小臂兩個角度即可決定夾爪的伸展距離與高度。</p>
+  <table>
+    <tr><th>軸</th><th>功能</th><th>馬達</th><th>腳位</th><th>歸位角度</th><th>軟體限位</th></tr>
+    <tr><td>M1</td><td>底座旋轉</td><td>MG996</td><td>D6</td><td>67°</td><td>5°–175°</td></tr>
+    <tr><td>M2</td><td>大臂</td><td>SG90</td><td>D7</td><td>110°</td><td>20°–165°</td></tr>
+    <tr><td>M3</td><td>小臂</td><td>SG90</td><td>D5</td><td>90°</td><td>20°–165°</td></tr>
+    <tr><td>M4</td><td>齒輪夾爪</td><td>SG90</td><td>D9</td><td>90°</td><td>75°–145°</td></tr>
+  </table>
+  <p>控制程式採增量式控制：搖桿讀值超出死區（400 / 600）時角度每次增減 2 度，並以軟體限位夾住角度，避免馬達頂到機構極限堵轉。完整設計說明見 <a href="https://github.com/goddog8787/mearm-robotic-arm-project/blob/main/docs/design.md">提出設計文件</a>。</p>
+
+  <h2>實體成果</h2>
+  <div class="grid">
+    <figure>
+      <img src="images/05-joint-screw.jpg" alt="四連桿關節螺絲特寫">
+      <figcaption>四連桿活動接點特寫：螺絲與六角螺帽鎖付，鬆緊度決定轉動順暢度與角度精度。</figcaption>
+    </figure>
+    <figure>
+      <img src="images/07-gripper-closeup.jpg" alt="齒輪夾爪特寫">
+      <figcaption>齒輪傳動夾爪：SG90 帶動雙齒輪同步開合兩側爪指。</figcaption>
+    </figure>
+    <figure>
+      <img src="images/06-wiring.jpg" alt="搖桿模組與接線">
+      <figcaption>雙軸搖桿擴充模組與四組伺服馬達訊號線。</figcaption>
+    </figure>
+    <figure>
+      <img src="images/01-overview.jpg" alt="手臂全貌">
+      <figcaption>組裝完成的手臂全貌：四連桿機構使夾爪在移動時保持姿態穩定。</figcaption>
+    </figure>
+  </div>
+
+  <h2>提出問題與解決問題</h2>
+  <div class="card">
+    <h3>問題一：關節螺絲太鬆或太緊，手臂都轉不好</h3>
+    <p>連桿接點同時要「固定零件」與「允許轉動」。太鬆會晃動、下垂、角度不準；太緊會摩擦過大，馬達抖動甚至堵轉，PLA 殼體也可能被壓變形。</p>
+    <p><strong>解法：</strong>鎖到零件剛貼合的接觸點後退回約 1/8～1/4 圈，斷電用手輕推驗證（順暢且無晃動才合格），再通電慢速掃描確認；活動接點使用防鬆螺帽，讓「不鬆脫」與「可轉動」同時成立。</p>
+  </div>
+  <div class="card">
+    <h3>問題二：鎖螺絲前沒找好角度，歸位後可動範圍被提前用完</h3>
+    <p>伺服馬達搖臂以齒盤定位，鎖定當下的馬達角度決定之後所有角度的基準。若不在歸位角度就鎖定，歸位姿態整體偏移，某一方向提前撞到機械極限，手臂「最多只能轉到這樣，不能再更多」。</p>
+    <p><strong>解法：「先歸位、再鎖定、後驗證」</strong>——組裝前先讓馬達通電轉到歸位角度，對準連桿歸位姿態後才鎖搖臂螺絲；之後實測兩端機械限位，軟體限位設定在機械限位之內 5–10 度。</p>
+  </div>
+  <p>其餘問題（電源抖動、搖桿死區、馬達安裝方向顛倒）的分析與解法，見 <a href="https://github.com/goddog8787/mearm-robotic-arm-project/blob/main/docs/problems-and-solutions.md">問題與解決文件</a>；組裝步驟見 <a href="https://github.com/goddog8787/mearm-robotic-arm-project/blob/main/docs/assembly-and-calibration.md">組裝與校準 SOP</a>。</p>
+
+  <h2>反思</h2>
+  <p>原本以為「把螺絲鎖緊」是理所當然的步驟，實作後才發現：機構的每一個接點都是一個設計決定。校準不是最後一步，而是組裝的一部分——先歸位、對準、再鎖定、最後實測限位，這個順序本身就是解法的一部分。</p>
+  <p>目前的限制：控制仍為關節角度控制，未導入逆向運動學的位置控制；M3 搖桿中立點待重新校準；抓取能力尚未量化。未來方向包括精確逆向運動學、藍牙或序列埠多模式控制、夾爪感測回饋，以及活動接點改用軸承或肩部螺絲，徹底解決螺絲鬆緊兩難。</p>
+
+  <h2>專案文件</h2>
+  <ul>
+    <li><a href="https://github.com/goddog8787/mearm-robotic-arm-project/blob/main/docs/paper.md">專題小論文全文</a></li>
+    <li><a href="https://github.com/goddog8787/mearm-robotic-arm-project/blob/main/docs/design.md">提出設計</a></li>
+    <li><a href="https://github.com/goddog8787/mearm-robotic-arm-project/blob/main/docs/problems-and-solutions.md">提出問題與解決問題</a></li>
+    <li><a href="https://github.com/goddog8787/mearm-robotic-arm-project/blob/main/docs/assembly-and-calibration.md">組裝與校準 SOP</a></li>
+    <li><a href="https://github.com/goddog8787/mearm-robotic-arm-project/blob/main/docs/reflection.md">反思與結論</a></li>
+    <li><a href="https://github.com/goddog8787/mearm-robotic-arm-project/tree/main/arduino">Arduino 控制程式</a></li>
+    <li><a href="https://github.com/goddog8787/mearm-robotic-arm-project/issues">待辦事項（Issues）</a></li>
+  </ul>
+
+  <footer>
+    MeArm 機械手臂專題 · 機構參考開源 MeArm 設計（Phenoptix / Benjamin Gray），零件以 Onshape 重新繪製<br>
+    程式碼與文件以 MIT License 釋出，僅供教育與學習用途
+  </footer>
+</div>
+</body>
+</html>

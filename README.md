@@ -4,6 +4,8 @@
 
 以 Arduino Uno R3、伺服馬達與雙軸搖桿模組，控制一台由 PLA 3D 列印殼體與連桿組成的四軸機械手臂。本專題採工程設計流程（Engineering Design Process, EDP）與專題式學習（Project-Based Learning, PBL），完整記錄從**提出設計、提出問題、解決問題到反思優化**的過程。
 
+> **成果展示頁：** https://goddog8787.github.io/mearm-robotic-arm-project/ （含手臂照片與小論文 PDF 下載）
+>
 > 專題全文見 [`docs/paper.md`](docs/paper.md)，組裝與校準步驟見 [`docs/assembly-and-calibration.md`](docs/assembly-and-calibration.md)。
 
 ## 摘要
